@@ -1,5 +1,7 @@
-﻿using Microsoft.CodeAnalysis.CSharp.Scripting;
+﻿#if !ANDROID
+using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
+#endif
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -24,10 +26,14 @@ public class BuiltLevelScript : IDisposable
         Logger.Log("Script assigned ID " + Identifier + ":\n" + Code + "\n --- \n");
     }
 
+#if !ANDROID
     /// <summary>
     /// The script object that will be non-null if <see cref="Build"/> succeeds
     /// </summary>
     public Script<object>? Script;
+#else
+    public object? Script;
+#endif
 
     /// <summary>
     /// Is this instance busy with an async script building task?
@@ -83,6 +89,11 @@ return new Script();";
     
     public async Task Build()
     {
+#if ANDROID
+        Logger.Warn($"Runtime C# level scripting ({Identifier}) is disabled on Android.");
+        await Task.CompletedTask;
+        return;
+#else
         scriptRunLock.WaitOne();
         Logger.Log("Started building script " + Identifier);
 
@@ -121,6 +132,7 @@ return new Script();";
             IsOccupied = false;
             scriptRunLock.ReleaseMutex();
         }
+#endif
     }
 
     private bool CatchScriptException(Exception e)

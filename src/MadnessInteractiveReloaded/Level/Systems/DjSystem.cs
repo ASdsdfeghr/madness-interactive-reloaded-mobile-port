@@ -1,7 +1,9 @@
-﻿using OpenTK.Windowing.Common.Input;
+﻿#if !ANDROID
+using OpenTK.Windowing.Common.Input;
+using System.Drawing;
+#endif
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Numerics;
 using Walgelijk;
 

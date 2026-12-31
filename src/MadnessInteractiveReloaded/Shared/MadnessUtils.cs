@@ -85,6 +85,10 @@ public static class MadnessUtils
 
     public static void OpenBrowser(string url)
     {
+#if ANDROID
+        Logger.Log($"OpenBrowser requested on Android: {url}");
+        return;
+#else
         try
         {
             System.Diagnostics.Process.Start(url);
@@ -103,6 +107,7 @@ public static class MadnessUtils
             else
                 throw;
         }
+#endif
     }
 
     public static Matrix4x4 Invert(this Matrix4x4 matrix)

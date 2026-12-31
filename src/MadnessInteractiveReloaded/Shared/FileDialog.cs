@@ -1,8 +1,10 @@
-﻿using NativeFileDialogExtendedSharp;
+﻿#if !ANDROID
+using NativeFileDialogExtendedSharp;
+using Walgelijk.OpenTK;
+#endif
 using System;
 using System.Linq;
 using Walgelijk;
-using Walgelijk.OpenTK;
 
 namespace MIR;
 
@@ -14,6 +16,10 @@ public static class FileDialog
     public static bool OpenFile((string Description, string Specification)[]? filters, out string path)
     {
         path = string.Empty;
+#if ANDROID
+        Logger.Warn("Native file open dialog is not yet implemented on Android.");
+        return false;
+#else
         Game.Main.Window.IsVisible = false;
         Game.Main.Window.LoopCycle();
 
@@ -45,11 +51,16 @@ public static class FileDialog
         {
             Game.Main.Window.IsVisible = true;
         }
+#endif
     }
 
     public static bool SaveFile((string Description, string Specification)[]? filters, string? defaultName, string? defaultPath, out string path)
     {
         path = string.Empty;
+#if ANDROID
+        Logger.Warn("Native file save dialog is not yet implemented on Android.");
+        return false;
+#else
         Game.Main.Window.IsVisible = false;
         Game.Main.Window.LoopCycle();
 
@@ -81,5 +92,6 @@ public static class FileDialog
         {
             Game.Main.Window.IsVisible = true;
         }
+#endif
     }
 }

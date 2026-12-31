@@ -9,6 +9,8 @@ namespace MIR;
 /// </summary>
 public static class Materials
 {
+    static Materials() { }
+
     public static readonly Material AccurateShotAxis = new Material(SpriteMaterialCreator.Instance.Load(Texture.White));
 
     public static readonly Material RedPostProcessor = new Material(new Shader(

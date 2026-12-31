@@ -1,0 +1,39 @@
+# Large / packaged game assets (do not commit)
+*.waa
+base.waa
+
+# Compiled Android packages & signing keys
+*.apk
+*.aab
+*.apks
+*.keystore
+*.jks
+*.idsig
+
+# .NET / MSBuild build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+*.binlog
+*.log
+
+# Local crash reports & logcat dumps
+mir-crash*.txt
+mir-black.txt
+mir-release-black.txt
+last_crash.txt
+mir_android_crash.log
+
+# User data & local IDE / OS files
+userdata/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+Thumbs.db
+.DS_Store

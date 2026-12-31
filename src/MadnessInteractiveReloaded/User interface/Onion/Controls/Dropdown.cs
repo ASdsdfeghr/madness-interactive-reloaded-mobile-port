@@ -4,7 +4,9 @@ using Walgelijk.Onion;
 using Walgelijk.SimpleDrawing;
 using Walgelijk;
 using Walgelijk.Onion.Layout;
+#if !ANDROID
 using NativeFileDialogExtendedSharp;
+#endif
 using System;
 using System.Numerics;
 using Walgelijk.AssetManager;

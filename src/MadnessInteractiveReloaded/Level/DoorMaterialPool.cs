@@ -8,6 +8,8 @@ using Walgelijk.AssetManager;
 /// </summary>
 public class DoorMaterialPool : Pool<Material, float>
 {
+    static DoorMaterialPool() { }
+
     public static readonly DoorMaterialPool Instance = new();
 
     private static readonly Material fallback = Material.DefaultTextured;

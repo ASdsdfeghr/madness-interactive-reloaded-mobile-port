@@ -2,7 +2,9 @@
 using System.Numerics;
 using Walgelijk;
 using Walgelijk.AssetManager;
+#if !ANDROID
 using Walgelijk.OpenTK.MotionTK;
+#endif
 using Walgelijk.SimpleDrawing;
 
 namespace MIR.Cutscenes;
@@ -180,3 +182,13 @@ public class VideoSlide : ISlide
         //vid?.Stop();
     }
 }
+
+#if ANDROID
+/// <summary>
+/// Android hardware-accelerated MP4 video player (replaces desktop MotionTK Video).
+/// </summary>
+public class Video : Walgelijk.Android.AndroidVideo
+{
+    public Video(string path) : base(path) { }
+}
+#endif

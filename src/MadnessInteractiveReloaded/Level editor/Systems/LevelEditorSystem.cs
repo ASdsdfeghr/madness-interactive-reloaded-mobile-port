@@ -1,4 +1,6 @@
-﻿using OpenTK.Graphics.ES20;
+﻿#if !ANDROID
+using OpenTK.Graphics.ES20;
+#endif
 using System;
 using System.Numerics;
 using Walgelijk;
