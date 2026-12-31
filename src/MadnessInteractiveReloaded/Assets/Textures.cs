@@ -105,6 +105,8 @@ public static class Textures
 
     public static class UserInterface
     {
+        static UserInterface() { }
+
         public static readonly AssetRef<Texture> ApparelButtonBackground = Assets.Load<Texture>("textures/ui/item_background.png");
         public static readonly AssetRef<Texture> ApparelSelectedButtonBackground = Assets.Load<Texture>("textures/ui/item_background_selected.png");
         public static readonly AssetRef<Texture> Logo = Assets.Load<Texture>("textures/ui/logo.png");
@@ -137,6 +139,8 @@ public static class Textures
 
         public static class ExperimentMode
         {
+            static ExperimentMode() { }
+
             public static readonly AssetRef<Texture> CharactersIcon = Assets.Load<Texture>("textures/ui/experimentmode/characters_icon.png");
             public static readonly AssetRef<Texture> GameRulesIcon = Assets.Load<Texture>("textures/ui/experimentmode/gamerules_icon.png");
             public static readonly AssetRef<Texture> MusicIcon = Assets.Load<Texture>("textures/ui/experimentmode/music_icon.png");
@@ -145,6 +149,8 @@ public static class Textures
 
             public static class MusicPlayer
             {
+                static MusicPlayer() { }
+
                 public static readonly AssetRef<Texture> PlayButton = Assets.Load<Texture>("textures/ui/experimentmode/play_icon.png");
                 public static readonly AssetRef<Texture> StopButton = Assets.Load<Texture>("textures/ui/experimentmode/stop_icon.png");
                 public static readonly AssetRef<Texture> RepeatAllButton = Assets.Load<Texture>("textures/ui/experimentmode/repeatall_icon.png");
@@ -156,6 +162,8 @@ public static class Textures
 
     public static class Decals
     {
+        static Decals() { }
+
         public static readonly AssetRef<Texture> BulletHole = Assets.Load<Texture>("textures/decals/bullet_hole.qoi");
         public static readonly AssetRef<Texture> BloodSplat = Assets.Load<Texture>("textures/decals/blood_splat.qoi");
     }

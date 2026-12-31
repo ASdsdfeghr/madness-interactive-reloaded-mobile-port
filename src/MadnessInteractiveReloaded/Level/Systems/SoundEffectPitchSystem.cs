@@ -1,5 +1,7 @@
 ﻿using Walgelijk;
+#if !ANDROID
 using Walgelijk.OpenTK;
+#endif
 
 namespace MIR;
 
@@ -14,6 +16,7 @@ public class SoundEffectPitchSystem : Walgelijk.System
 
         AudioTracks.SoundEffects.Pitch = pitch;
 
+#if !ANDROID
         if (Audio is OpenALAudioRenderer al)
             foreach (var item in al.TemporarySourceBuffer)
             {
@@ -24,5 +27,6 @@ public class SoundEffectPitchSystem : Walgelijk.System
                     OpenTK.Audio.OpenAL.AL.Source(item.Source, OpenTK.Audio.OpenAL.ALSourcef.Pitch, pitch);
                 }
             }
+#endif
     }
 }

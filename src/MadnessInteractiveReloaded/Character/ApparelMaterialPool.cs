@@ -9,6 +9,8 @@ namespace MIR;
 /// </summary>
 public class ApparelMaterialPool : Pool<Material, ApparelMaterialParams>
 {
+    static ApparelMaterialPool() { }
+
     /// <summary>
     /// The singleton instance of <see cref="ApparelMaterialPool"/>.
     /// </summary>

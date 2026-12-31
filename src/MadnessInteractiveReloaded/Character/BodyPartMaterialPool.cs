@@ -10,6 +10,8 @@ namespace MIR;
 /// </summary>
 public class BodyPartMaterialPool : Pool<Material, BodyPartMaterialParams>
 {
+    static BodyPartMaterialPool() { }
+
     private static readonly GlobalAssetId[] slashTextures = [.. Assets.EnumerateFolder("textures/blade_impact")];
 
     /// <summary>

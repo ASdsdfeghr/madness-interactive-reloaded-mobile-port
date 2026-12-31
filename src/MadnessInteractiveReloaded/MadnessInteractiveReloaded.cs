@@ -1,11 +1,14 @@
 ﻿using MIR.Cutscenes;
+#if !ANDROID
 using OpenTK.Graphics.OpenGL4;
+#endif
 using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Walgelijk;
 using Walgelijk.AssetManager;
 using Walgelijk.AssetManager.Deserialisers;
@@ -15,9 +18,13 @@ using Walgelijk.CommonAssetDeserialisers.Audio.Qoa;
 using Walgelijk.Localisation;
 using Walgelijk.Onion;
 using Walgelijk.Onion.Animations;
+#if ANDROID
+using Walgelijk.Android;
+#else
 using Walgelijk.OpenTK;
 using Walgelijk.OpenTK.MotionTK;
 using Walgelijk.PortAudio;
+#endif
 using Walgelijk.SimpleDrawing;
 
 namespace MIR;
@@ -26,7 +33,15 @@ public class MadnessInteractiveReloaded
 {
     public static Game? Game { get; private set; }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static void PrepareResourceInitialise()
+    {
+        RegisterDeserialisersAndPackages();
+        ConfigureFallbacksAndLegacyResources();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RegisterDeserialisersAndPackages()
     {
         // common stuff
         AssetDeserialisers.Register(new OggFixedAudioDeserialiser());
@@ -67,7 +82,11 @@ public class MadnessInteractiveReloaded
             {
                 Logger.Warn(e);
             }
+    }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ConfigureFallbacksAndLegacyResources()
+    {
         Assets.Load<FixedAudioData>("sounds/null.wav");
 
         // set fallbacks
@@ -85,15 +104,6 @@ public class MadnessInteractiveReloaded
         Resources.SetBasePathForType<FixedAudioData>("sounds");
         Resources.SetBasePathForType<StreamAudioData>("sounds");
         Resources.SetBasePathForType<Font>("fonts");
-        //Resources.SetBasePathForType<CharacterAnimation>("data/animations");
-        //Resources.SetBasePathForType<CharacterStats>("data/stats");
-        //Resources.SetBasePathForType<CharacterLook>("data/looks");
-        //Resources.SetBasePathForType<Level>("data/levels");
-        //Resources.SetBasePathForType<Language>("locale");
-        //Resources.SetBasePathForType<MeleeSequence>("data/melee_sequences");
-        //Resources.SetBasePathForType<Cutscene>("data/cutscenes");
-        //Resources.SetBasePathForType<Video>("video");
-        //Resources.SetBasePathForType<Campaign>("data/campaigns");
 
         Resources.RegisterType(typeof(Language), Language.Load);
         Resources.RegisterType(typeof(CharacterAnimation), static s =>
@@ -114,7 +124,19 @@ public class MadnessInteractiveReloaded
         Resources.RegisterType(typeof(Campaign), Campaign.LoadFromFile);
     }
 
-    public MadnessInteractiveReloaded()
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public MadnessInteractiveReloaded(Window? customWindow = null, AudioRenderer? customAudio = null)
+    {
+        // Keep Game creation, asset registration, and UI/Draw configuration in strictly separate
+        // NoInlining methods so Mono AOT never hoists beforefieldinit .cctors (e.g. Walgelijk.SimpleDrawing.Draw,
+        // Walgelijk.Font, Onion) before Game.Main and base.waa are initialized.
+        CreateGameInstance(customWindow, customAudio);
+        PrepareResourceInitialise();
+        ConfigureAndRunGame();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void CreateGameInstance(Window? customWindow, AudioRenderer? customAudio)
     {
         // TODO this is fucked up
         BuiltInShaders.TexturedFragment = @"#version 330 core
@@ -132,6 +154,7 @@ void main()
     color = vertexColor * texture(mainTex, uv) * tint;
 }";
 
+#if !ANDROID
         try
         {
             var p = Process.GetCurrentProcess();
@@ -142,33 +165,68 @@ void main()
         {
             Console.Error.WriteLine($"Failed to set process priority: {e}");
         }
+#endif
 
-        AudioRenderer? audioRenderer = null;
+        AudioRenderer? audioRenderer = customAudio;
 
-        try
+        if (audioRenderer == null)
         {
-            audioRenderer = new OpenALAudioRenderer();
+            try
+            {
+#if ANDROID
+                audioRenderer = new AndroidAudioRenderer();
+#else
+                audioRenderer = new OpenALAudioRenderer();
+#endif
+            }
+            catch (Exception e)
+            {
+                audioRenderer = null;
+                Console.Error.WriteLine("Audio renderer failed to initialise: " + e.Message);
+            }
         }
-        catch (Exception e)
-        {
-            audioRenderer = null;
-            Console.Error.WriteLine("Audio renderer failed to initialise: " + e.Message);
-        }
+
+        Window window = customWindow ??
+#if ANDROID
+            throw new ArgumentNullException(nameof(customWindow), "Android requires an AndroidWindow instance.");
+#else
+            new OpenTKWindow("Madness Interactive Reloaded", -Vector2.One, new Vector2(1920, 1080) * 0.8f);
+#endif
 
         Game = new Game(
-             new OpenTKWindow("Madness Interactive Reloaded", -Vector2.One, new Vector2(1920, 1080) * 0.8f),
+             window,
              audioRenderer
+#if ANDROID
+             , new AndroidLogcatLogger("MIR.Engine")
+#endif
         );
 
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
+#if !ANDROID
         Game.Window.SetIcon(TextureLoader.FromFile("resources/textures/icon.png"));
         Game.UpdateRate = 144;
         Game.FixedUpdateRate = 60;
         Game.Window.VSync = false;
+#else
+        Game.UpdateRate = 60;
+        Game.FixedUpdateRate = 60;
+        Game.Window.VSync = true;
+#endif
         Game.AudioRenderer.Volume = 0.5f;
 
-        PrepareResourceInitialise();
+#if ANDROID
+        // Set default texture clamp/filter BEFORE early asset loading so sprites never default to GL_REPEAT
+        TextureLoader.Settings.FilterMode = FilterMode.Linear;
+        TextureLoader.Settings.WrapMode = WrapMode.Clamp;
+#endif
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void ConfigureAndRunGame()
+    {
+        if (Game == null)
+            throw new InvalidOperationException("Game instance was not initialised.");
 
         Game.Console.UI.BackgroundColour = new(25, 0, 0, 250);
         Game.Console.UI.InputBoxColour = new(15, 0, 0);
@@ -238,7 +296,11 @@ void main()
         Game.Compositor.Flags = RenderTargetFlags.HDR;
         Game.Compositor.Enabled = false;
 
+#if ANDROID
+        Logger.Log("GPU: " + AndroidGraphics.GetRendererString());
+#else
         Logger.Log("GPU: " + GL.GetString(StringName.Renderer));
+#endif
 
         Game.Start();
 

@@ -12,7 +12,20 @@ public static class UserData
 {
     public static class Paths
     {
-        public static string BaseDir = Path.Combine(Game.Main.AppDataDirectory, "userdata/");
+        private static string? baseDir;
+
+        // Explicit static constructor disables beforefieldinit hoisting under Release AOT
+        static Paths() { }
+
+        public static string BaseDir
+        {
+            get => baseDir ??= Path.Combine(
+                !string.IsNullOrEmpty(Game.Main?.AppDataDirectory)
+                    ? Game.Main.AppDataDirectory
+                    : Environment.CurrentDirectory,
+                "userdata/");
+            set => baseDir = value;
+        }
         public static string ExperimentDir => BaseDir + "experiment/";
 
         public static string Settings => BaseDir + "settings.json";

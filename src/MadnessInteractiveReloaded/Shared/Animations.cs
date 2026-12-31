@@ -5,6 +5,8 @@
 /// </summary>
 public static class Animations
 {
+    static Animations() { }
+
     public static readonly CharacterAnimation[] FistFightAnimations = {
         Registries.Animations.Get("fist_melee_1"),
         Registries.Animations.Get("fist_melee_2"),

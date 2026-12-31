@@ -10,6 +10,8 @@ namespace MIR;
 /// </summary>
 public static class Sounds
 {
+    static Sounds() { }
+
     public static readonly SpatialParams? DefaultSpatialParams = null;
 
     public static readonly Sound Empty = new(Assets.Load<FixedAudioData>("sounds/null.wav").Value, spatialParams: null);

@@ -1,4 +1,8 @@
-﻿using OpenTK.Graphics.OpenGL;
+﻿#if ANDROID
+using Walgelijk.Android;
+#else
+using OpenTK.Graphics.OpenGL;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -117,11 +121,16 @@ public static class Prefabs
                 if (pos.X >= 0 && pos.X < bufferComponent.Buffer.Width && pos.Y >= 0 && pos.Y < bufferComponent.Buffer.Height)
                 {
                     byte[] data = new byte[4];
+#if ANDROID
+                    AndroidGraphics.ReadPixelRgba(framebuffer, (int)pos.X, (int)pos.Y, data);
+                    isInFront = data[2] >= 250;
+#else
                     var old = GL.GetInteger(GetPName.FramebufferBinding);
                     GL.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
                     GL.ReadPixels((int)pos.X, (int)pos.Y, 1, 1, PixelFormat.Rgba, PixelType.UnsignedByte, data);
                     isInFront = data[2] >= 250; // get the blue component of the pixel at the impact point. if it is fully blue it means we hit a foreground area
                     GL.BindFramebuffer(FramebufferTarget.Framebuffer, old);
+#endif
                     /* This method works only if the impact area is actually on screen. If it isn't on screen then it will be considered a background bullet hole. 
                      * This isn't a huge issue but it is slightly unforunate and I did no profiling at the time of writing so this ReadPixels thing might actually be really taxing.
                      * An alternative is to build some kind of spatially indexed structure for every level based on its background textures. */

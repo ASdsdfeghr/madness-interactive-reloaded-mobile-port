@@ -10,6 +10,8 @@ namespace MIR;
 /// </summary>
 public static class FlipbookMaterialCreator
 {
+    static FlipbookMaterialCreator() { }
+
     private static readonly Dictionary<int, Material> cache = new();
     private static readonly Shader fragmentShader = new Shader(ShaderDefaults.WorldSpaceVertex, Assets.Load<string>("shaders/flipbook.frag").Value);
 

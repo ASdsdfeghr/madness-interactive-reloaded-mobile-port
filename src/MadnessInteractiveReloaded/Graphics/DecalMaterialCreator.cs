@@ -8,6 +8,8 @@ using Walgelijk.AssetManager;
 /// </summary>
 public class DecalMaterialCreator : Cache<(int columns, Texture tex), Material>
 {
+    static DecalMaterialCreator() { }
+
     public static readonly DecalMaterialCreator Instance = new();
     public const string DecalMaskUniform = "decalMask";
 

@@ -3,6 +3,9 @@ using System.IO;
 using Walgelijk;
 using Walgelijk.AssetManager;
 using Walgelijk.Localisation;
+#if ANDROID
+using Walgelijk.SimpleDrawing;
+#endif
 
 namespace MIR;
 
@@ -73,7 +76,57 @@ public static class GameLoadingSteps
             Game.Main.Window.Graphics.Upload(w.BaseTexture.Value);
             Game.Main.Window.Graphics.Upload(WeaponThumbnailCache.Instance.Load(w));
         }
+
+#if ANDROID
+        PrewarmAndroidShaders();
+#endif
     }
+
+#if ANDROID
+    /// <summary>
+    /// Compiles and links all Walgelijk + MIR GLES 3.0 shaders up front on the GL thread during loading
+    /// so zero shader-link micro-stutters occur mid-combat.
+    /// </summary>
+    private static void PrewarmAndroidShaders()
+    {
+        var g = Game.Main.Window.Graphics;
+        void Warm(object obj)
+        {
+            try { g.Upload(obj); }
+            catch (Exception ex) { Logger.Warn($"Shader prewarm skipped: {ex.Message}"); }
+        }
+
+        // Core Walgelijk built-in shaders
+        Warm(Shader.Default);
+        Warm(Material.DefaultTextured);
+        Warm(DrawingMaterialCreator.DefaultShader);
+        Warm(new Shader(BuiltInShaders.BatchVertex, BuiltInShaders.BatchFragment));
+        Warm(new Shader(BuiltInShaders.WorldSpaceVertex, BuiltInShaders.Text.MsdfFragment));
+        Warm(new Shader(BuiltInShaders.WorldSpaceVertex, BuiltInShaders.Text.SdfFragment));
+        Warm(new Shader(BuiltInShaders.WorldSpaceVertex, BuiltInShaders.Text.BitmapFragment));
+
+        // Character & combat shaders
+        Warm(CharacterConstants.BodyPartShader);
+        Warm(CharacterConstants.ApparelShader);
+        Warm(DecalMaterialCreator.Instance.Load((1, Texture.White)));
+        Warm(FlipbookMaterialCreator.LoadMaterialFor(Texture.White, 1, 1, 0, Colors.White, false, 0));
+
+        // Level, background, door, and UI/post-process shaders
+        Warm(Materials.RedPostProcessor);
+        Warm(Materials.EditorBackground);
+        Warm(Materials.TrainMovingBackground);
+        Warm(Materials.AlphaClipDraw);
+        Warm(Materials.BlurDraw);
+        Warm(Materials.BlackToWhiteOutline);
+        Warm(Materials.LoadingSpinningHead);
+
+        var bgPair = BackgroundMaterialCache.Instance.Load(Texture.White);
+        Warm(bgPair.bg);
+        Warm(bgPair.fg);
+
+        Warm(DoorMaterialPool.Instance.ForceCreateNew());
+    }
+#endif
 
     /// <summary>
     /// Load the player look or default it to the "grunt".

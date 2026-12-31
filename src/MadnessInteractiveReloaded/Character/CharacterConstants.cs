@@ -69,6 +69,8 @@ public static class CharacterConstants
         public const int OtherHandOrder = -100;
     }
 
+    static CharacterConstants() { }
+
     public static readonly Shader BodyPartShader = new(
             Assets.Load<string>("shaders/worldspace-vertex-object-pos.vert").Value,
             Assets.Load<string>("shaders/bodypart.frag").Value);

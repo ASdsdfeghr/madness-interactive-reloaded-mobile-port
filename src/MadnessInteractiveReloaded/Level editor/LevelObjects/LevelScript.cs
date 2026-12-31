@@ -1,5 +1,7 @@
-﻿using Microsoft.CodeAnalysis;
+﻿#if !ANDROID
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+#endif
 using System.Linq;
 using System.Numerics;
 using Walgelijk;
@@ -112,6 +114,7 @@ void End()
                 var previous = Code;
                 Code = (TextCopy.ClipboardService.GetText() ?? string.Empty).Normalize().Trim();
 
+#if !ANDROID
                 // all this code is doing is checking for syntax errors
                 var tree = CSharpSyntaxTree.ParseText(Code, CSharpParseOptions.Default.WithKind(SourceCodeKind.Script));
                 var diagnostics = tree.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error);
@@ -119,6 +122,7 @@ void End()
                     Game.Main.Scene.AttachComponent(Game.Main.Scene.CreateEntity(), new ConfirmationDialogComponent(
                         "Script syntax error",
                         string.Join('\n', diagnostics) + "\n\nRevert changes?", () => { Code = previous; }));
+#endif
             }
             Ui.Layout.FitContainer(1 / 3f, 1, true).CenterHorizontal();
             if (Ui.Button("Clear"))

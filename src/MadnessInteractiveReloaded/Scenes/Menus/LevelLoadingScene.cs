@@ -44,8 +44,9 @@ public static class LevelLoadingScene
                     level = levelToLoad.Value;
                 }
 #if DEBUG
-                catch (Exception)
+                catch (Exception e)
                 {
+                    Logger.Error("Failed to load level: " + e);
                     throw;
 #else
                 catch (Exception e)

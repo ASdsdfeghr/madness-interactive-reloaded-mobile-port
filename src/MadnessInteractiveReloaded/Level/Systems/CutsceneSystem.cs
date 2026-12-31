@@ -63,7 +63,10 @@ public class CutsceneSystem : Walgelijk.System
         {
             component.SkipTimer += Time.DeltaTimeUnscaled;
             if (component.SkipTimer > 1)
+            {
+                slide.OnStop();
                 component.IsComplete = true;
+            }
         }
         else
             component.SkipTimer = 0;

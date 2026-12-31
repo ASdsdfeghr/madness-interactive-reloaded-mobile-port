@@ -1,4 +1,6 @@
-﻿using OpenTK.Graphics.OpenGL;
+﻿#if !ANDROID
+using OpenTK.Graphics.OpenGL;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Numerics;
